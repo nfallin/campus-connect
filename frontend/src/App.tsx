@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, clearAuthToken, setAuthToken } from './lib/api'
 import {
   sortEventsChronologically,
@@ -35,7 +35,6 @@ function getPageFromHash(): Page {
 }
 
 function App() {
-  const shouldFocusPageRef = useRef(false)
   
   const [page, setPage] = useState<Page>(getPageFromHash)
 
@@ -63,10 +62,7 @@ function App() {
   }
 
   useEffect(() => {
-    const handleHashChange = () => {
-      shouldFocusPageRef.current = true
-      setPage(getPageFromHash())
-    }
+    const handleHashChange = () => setPage(getPageFromHash())
 
     window.addEventListener('hashchange', handleHashChange)
 
@@ -119,7 +115,6 @@ function App() {
     )
 
     setCurrentUser(result.user)
-
     window.location.hash = '#events'
   }
 
@@ -265,24 +260,8 @@ function App() {
         ? 'events'
         : page
 
-  useEffect(() => {
-    if (!shouldFocusPageRef.current) return
-    shouldFocusPageRef.current = false
-    document.querySelector<HTMLElement>('.page > main h1[tabindex="-1"]')?.focus()
-  }, [visiblePage])
-
   return (
-    <div className={`page${visiblePage === 'create' ? ' page-create-event' : ''}`}>
-      <a
-        className="skip-link"
-        href="#main-content"
-        onClick={(event) => {
-          event.preventDefault()
-          document.querySelector<HTMLElement>('#main-content h1')?.focus()
-        }}
-      >
-        Skip to main content
-      </a>
+    <div className="page">
       <AppHeader
         page={visiblePage}
         currentUser={currentUser}
@@ -330,10 +309,7 @@ function App() {
           isOwner={currentUser?.id === selectedEvent.hostUserId}
           onRSVP={() => handleRSVP(selectedEvent.id)}
           onRemoveRSVP={() => handleRemoveRSVP(selectedEvent.id)}
-          onSignIn={() => {
-            setSelectedEvent(null)
-            window.location.hash = '#login'
-          }}
+          onSignIn={() => { window.location.hash = '#login' }}
           onSave={(data) => handleUpdate(selectedEvent.id, data)}
           onCancelEvent={() => handleCancelEvent(selectedEvent.id)}
           onClose={() => setSelectedEvent(null)}

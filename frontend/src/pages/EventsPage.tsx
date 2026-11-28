@@ -1,5 +1,12 @@
 import type { Event } from '../types'
+import { useCallback, useMemo, useState } from 'react'
 import EventCard from '../components/EventCard'
+import EventSearchControls from '../components/EventSearchControls'
+import {
+  defaultEventCriteria,
+  filterAndSortEvents,
+  type EventCriteria,
+} from '../lib/eventFilters'
 import './EventsPage.css'
 
 type EventsPageProps = {
@@ -23,6 +30,13 @@ function EventsPage({
   onSignIn,
   onOpenEvent,
 }: EventsPageProps) {
+  const [criteria, setCriteria] = useState<EventCriteria>(defaultEventCriteria)
+  const handleCriteriaChange = useCallback((next: EventCriteria) => setCriteria(next), [])
+  const visibleEvents = useMemo(
+    () => filterAndSortEvents(events, criteria),
+    [events, criteria],
+  )
+
   return (
     <main className="events-page" id="main-content" tabIndex={-1}>
       <div className="events-page-heading">
@@ -34,11 +48,19 @@ function EventsPage({
         </div>
       </div>
 
+      <EventSearchControls
+        events={events}
+        onCriteriaChange={handleCriteriaChange}
+        resultCount={visibleEvents.length}
+      />
+
       {events.length === 0 ? (
         <p className="events-empty">No events yet.</p>
+      ) : visibleEvents.length === 0 ? (
+        <p className="events-empty">No events match your search and filters.</p>
       ) : (
         <ul className="events-list">
-          {events.map((event) => (
+          {visibleEvents.map((event) => (
             <EventCard
               key={event.id}
               event={event}
