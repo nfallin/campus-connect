@@ -2,6 +2,7 @@ package Controller
 
 import (
 	"campus_connect/Model"
+	"os"
 
 	"github.com/gin-gonic/gin"
 )
@@ -9,7 +10,11 @@ import (
 // starts the router
 func Serve(repository *Model.Repository) error {
 	router := newRouter(repository)
-	return router.Run("0.0.0.0:8080")
+	address := os.Getenv("CAMPUS_CONNECT_ADDR")
+	if address == "" {
+		address = "0.0.0.0:8080"
+	}
+	return router.Run(address)
 }
 
 func newRouter(repository *Model.Repository) *gin.Engine {

@@ -71,7 +71,24 @@ To run the frontend unit tests:
 npm test
 ```
 
-## 9. Developer Event Moderation
+## 9. End-to-End Tests
+The Playwright tests launch the frontend and backend automatically and use a unique SQLite database in the system temporary directory. They do not read or modify `backend/campus_connect.db`.
+
+Install the root Playwright dependencies and Chromium browser once:
+```bash
+npm ci
+npm ci --prefix frontend
+npx playwright install chromium
+```
+
+Run the end-to-end suite from the repository root:
+```bash
+npm run test:e2e
+```
+
+The tests cover account registration, login, event creation and validation, RSVP registration after moderation, and creator event cancellation. The RSVP test approves its event through the existing moderation CLI against the isolated test database.
+
+## 10. Developer Event Moderation
 For events to display publicly within the app, a developer must manually approve them.<br>
 To review pending events, use the standalone moderation CLI from the `backend` directory:
 ```powershell
@@ -96,6 +113,7 @@ go run ./cmd/moderate -deny [EVENT_ID]
 ## CI
 - `.github/workflows/backend-ci.yml` runs `go test ./...` and `go build ./...` on every push and pull request.
 - `.github/workflows/frontend-ci.yml` runs `npm test`, `npm run lint`, and `npm run build` on every push and pull request.
+- `.github/workflows/playwright.yml` runs the browser-based end-to-end suite on pull requests.
 
 ## Information Directory
 - `README.md`: Instructions for installing, running, and testing the project
