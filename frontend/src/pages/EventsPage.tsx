@@ -31,8 +31,8 @@ function EventsPage({
   const [criteria, setCriteria] = useState<EventCriteria>(defaultEventCriteria)
   const handleCriteriaChange = useCallback((next: EventCriteria) => setCriteria(next), [])
   const visibleEvents = useMemo(
-    () => filterAndSortEvents(events, criteria, rsvpedEventIds),
-    [events, criteria, rsvpedEventIds],
+    () => filterAndSortEvents(events, criteria),
+    [events, criteria],
   )
 
   return (

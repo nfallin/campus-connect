@@ -9,7 +9,6 @@ import './EventSearchControls.css'
 
 type EventSearchControlsProps = {
   events: Event[]
-  showRsvpFilter?: boolean
   onCriteriaChange: (criteria: EventCriteria) => void
   resultCount: number
 }
@@ -21,7 +20,6 @@ function uniqueSorted(values: string[]) {
 
 function EventSearchControls({
   events,
-  showRsvpFilter = true,
   onCriteriaChange,
   resultCount,
 }: EventSearchControlsProps) {
@@ -37,7 +35,6 @@ function EventSearchControls({
     criteria.startDate,
     criteria.endDate,
     criteria.approval !== 'all',
-    showRsvpFilter && criteria.rsvp !== 'all',
   ].filter(Boolean).length
 
   useEffect(() => {
@@ -51,11 +48,12 @@ function EventSearchControls({
     setCriteria((current) => ({ ...current, [key]: value }))
   }
 
+  function updateTypedCriteria(key: 'club' | 'location', value: string) {
+    updateCriteria(key, value.trim() === '' ? 'all' : value)
+  }
+
   function clearFilters() {
-    setCriteria({
-      ...defaultEventCriteria,
-      rsvp: showRsvpFilter ? 'all' : 'registered',
-    })
+    setCriteria(defaultEventCriteria)
   }
 
   return (
@@ -81,24 +79,30 @@ function EventSearchControls({
         <div className="event-filter-row">
           <label className="event-search-field">
             <span>Club</span>
-            <select
-              value={criteria.club}
-              onChange={(event) => updateCriteria('club', event.target.value)}
-            >
-              <option value="all">All clubs</option>
-              {clubs.map((club) => <option key={club} value={club}>{club}</option>)}
-            </select>
+            <input
+              type="text"
+              list="event-search-club-options"
+              value={criteria.club === 'all' ? '' : criteria.club}
+              onChange={(event) => updateTypedCriteria('club', event.target.value)}
+              placeholder="All clubs"
+            />
+            <datalist id="event-search-club-options">
+              {clubs.map((club) => <option key={club} value={club} />)}
+            </datalist>
           </label>
 
           <label className="event-search-field">
             <span>Location</span>
-            <select
-              value={criteria.location}
-              onChange={(event) => updateCriteria('location', event.target.value)}
-            >
-              <option value="all">All locations</option>
-              {locations.map((location) => <option key={location} value={location}>{location}</option>)}
-            </select>
+            <input
+              type="text"
+              list="event-search-location-options"
+              value={criteria.location === 'all' ? '' : criteria.location}
+              onChange={(event) => updateTypedCriteria('location', event.target.value)}
+              placeholder="All locations"
+            />
+            <datalist id="event-search-location-options">
+              {locations.map((location) => <option key={location} value={location} />)}
+            </datalist>
           </label>
 
           <label className="event-search-field">
@@ -126,23 +130,6 @@ function EventSearchControls({
               <option value="pending">Pending</option>
             </select>
           </label>
-
-          {showRsvpFilter && (
-            <label className="event-search-field">
-              <span>RSVP</span>
-              <select
-                value={criteria.rsvp}
-                onChange={(event) => updateCriteria(
-                  'rsvp',
-                  event.target.value as EventCriteria['rsvp'],
-                )}
-              >
-                <option value="all">All RSVP statuses</option>
-                <option value="registered">Registered</option>
-                <option value="notRegistered">Not registered</option>
-              </select>
-            </label>
-          )}
 
           <label className="event-search-field">
             <span>From date</span>
@@ -176,7 +163,6 @@ function EventSearchControls({
               <option value="location">Location</option>
               <option value="interest">Interest</option>
               <option value="approval">Approval status</option>
-              {showRsvpFilter && <option value="rsvp">RSVP status</option>}
             </select>
           </label>
 

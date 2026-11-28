@@ -53,18 +53,6 @@ describe('filterAndSortEvents', () => {
     }).map(({ id }) => id)).toEqual([1])
   })
 
-  it('filters RSVP status', () => {
-    expect(filterAndSortEvents(events, {
-      ...defaultEventCriteria,
-      rsvp: 'registered',
-    }, [1]).map(({ id }) => id)).toEqual([1])
-
-    expect(filterAndSortEvents(events, {
-      ...defaultEventCriteria,
-      rsvp: 'notRegistered',
-    }, [1]).map(({ id }) => id)).toEqual([2])
-  })
-
   it('sorts by title in both directions', () => {
     expect(filterAndSortEvents(events, {
       ...defaultEventCriteria,

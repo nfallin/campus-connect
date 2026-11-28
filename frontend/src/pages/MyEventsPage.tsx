@@ -24,15 +24,11 @@ function MyEventsPage({
   onRemoveRSVP,
   onOpenEvent,
 }: MyEventsPageProps) {
-  const [criteria, setCriteria] = useState<EventCriteria>({
-    ...defaultEventCriteria,
-    rsvp: 'registered',
-  })
+  const [criteria, setCriteria] = useState<EventCriteria>(defaultEventCriteria)
   const handleCriteriaChange = useCallback((next: EventCriteria) => setCriteria(next), [])
-  const registeredIds = useMemo(() => events.map((event) => event.id), [events])
   const visibleEvents = useMemo(
-    () => filterAndSortEvents(events, criteria, registeredIds),
-    [events, criteria, registeredIds],
+    () => filterAndSortEvents(events, criteria),
+    [events, criteria],
   )
 
   return (
@@ -51,7 +47,6 @@ function MyEventsPage({
         <>
           <EventSearchControls
             events={events}
-            showRsvpFilter={false}
             onCriteriaChange={handleCriteriaChange}
             resultCount={visibleEvents.length}
           />

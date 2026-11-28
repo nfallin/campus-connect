@@ -7,7 +7,6 @@ export type EventSortField =
   | 'location'
   | 'endDate'
   | 'approval'
-  | 'rsvp'
   | 'interest'
 
 export type EventCriteria = {
@@ -18,7 +17,6 @@ export type EventCriteria = {
   startDate: string
   endDate: string
   approval: 'all' | 'approved' | 'pending'
-  rsvp: 'all' | 'registered' | 'notRegistered'
   sortField: EventSortField
   sortDirection: 'asc' | 'desc'
 }
@@ -31,7 +29,6 @@ export const defaultEventCriteria: EventCriteria = {
   startDate: '',
   endDate: '',
   approval: 'all',
-  rsvp: 'all',
   sortField: 'date',
   sortDirection: 'asc',
 }
@@ -47,10 +44,8 @@ function compareText(a: string, b: string) {
 export function filterAndSortEvents(
   events: Event[],
   criteria: EventCriteria,
-  rsvpedEventIds: number[] = [],
 ): Event[] {
   const search = normalized(criteria.search)
-  const rsvpIds = new Set(rsvpedEventIds)
 
   const filtered = events.filter((event) => {
     if (search) {
@@ -82,10 +77,6 @@ export function filterAndSortEvents(
     if (criteria.approval === 'approved' && event.pending) return false
     if (criteria.approval === 'pending' && !event.pending) return false
 
-    const isRegistered = rsvpIds.has(event.id)
-    if (criteria.rsvp === 'registered' && !isRegistered) return false
-    if (criteria.rsvp === 'notRegistered' && isRegistered) return false
-
     return true
   })
 
@@ -116,9 +107,6 @@ export function filterAndSortEvents(
         break
       case 'approval':
         result = Number(a.pending) - Number(b.pending)
-        break
-      case 'rsvp':
-        result = Number(rsvpIds.has(a.id)) - Number(rsvpIds.has(b.id))
         break
       case 'date':
       default:
