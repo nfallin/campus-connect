@@ -103,7 +103,7 @@ function EventCard({
       <div className="event-section event-action">
         <button
           type="button"
-          className="button button-primary"
+          className={`button ${disabled && !event.pending ? 'button-secondary' : 'button-primary'}`}
           onClick={disabled ? onSignIn : hasRSVPed ? onRemoveRSVP : onRSVP}
           disabled={event.pending || isLoading}
           title={disabled ? 'Sign in to register for this event' : undefined}

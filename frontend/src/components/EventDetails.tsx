@@ -265,7 +265,9 @@ function EventDetails({
             <div className="event-details-actions">
               <button
                 type="button"
-                className="button button-primary create-btn event-details-rsvp"
+                className={`button create-btn event-details-rsvp ${
+                  disabled && !event.pending ? 'button-secondary' : 'button-primary'
+                }`}
                 onClick={disabled ? onSignIn : hasRSVPed ? onRemoveRSVP : onRSVP}
                 disabled={event.pending || isLoading}
                 title={disabled ? 'Sign in to register for this event' : undefined}
