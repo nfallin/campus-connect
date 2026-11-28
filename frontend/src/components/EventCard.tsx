@@ -52,7 +52,16 @@ function EventCard({
     >
       <div className="event-heading">
         <div className="event-title">{event.title}</div>
-        {event.clubName && <div className="event-club">{event.clubName}</div>}
+        <div className="event-club">
+          {event.clubName || 'Club not specified'}
+        </div>
+        {event.interests.length > 0 && (
+          <div className="event-interest-tags" aria-label="Event interests">
+            {event.interests.map((interest) => (
+              <span className="event-interest-tag" key={interest}>{interest}</span>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="event-section">

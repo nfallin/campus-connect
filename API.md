@@ -47,6 +47,7 @@ IDs are positive integers.
   "name": "Game Night",
   "dateTime": "2026-10-25T18:30:00Z",
   "endDateTime": "2026-10-25T20:30:00Z",
+  "interests": ["Social", "Food"],
   "location": "Room 101",
   "clubName": "Game Development Club",
   "description": "Come play games!",
@@ -161,6 +162,34 @@ Returned when no user has that ID.
 
 ## Events
 
+### Get event interests
+
+```http
+GET /event-interests
+```
+
+Returns the supported event interest tags. This catalog is also used to
+validate interests submitted when creating or updating an event.
+
+#### Response: `200 OK`
+
+```json
+{
+  "interests": [
+    "Career",
+    "Sports",
+    "Outdoors",
+    "Computer Science",
+    "Arts & Crafts",
+    "Food",
+    "Social",
+    "Speaker",
+    "Performance",
+    "Volunteering"
+  ]
+}
+```
+
 ### List events
 
 ```http
@@ -181,6 +210,7 @@ Returns all events. Results are sorted by `dateTime`, then by `id`.
       "location": "Room 101",
       "clubName": "Game Development Club",
       "description": "Come play games!",
+      "interests": ["Social", "Food"],
       "attendeeCount": 12,
       "hostUserId": 1
     }
@@ -195,6 +225,12 @@ If there are no events:
   "events": []
 }
 ```
+
+### Create or update an event
+
+Include an optional `interests` array in the create or update request. It can
+contain up to five values from `GET /event-interests`; omitted values are
+stored as an empty array.
 
 The MVP does not define event filtering. Filtering by date, club, or other
 criteria may be added after the MVP.
@@ -267,9 +303,9 @@ Content-Type: application/json
 
 `hostUserId` is required and must identify an existing user.
 `endDateTime` is optional and, when provided, must be at least 30 minutes after `dateTime`.
-`contactEmail` and `websiteURL` are optional and may be empty.
+`clubName`, `contactEmail`, and `websiteURL` are optional and may be empty.
 The event name is limited to 75 characters. The organization name (`clubName`)
-and location are limited to 50 characters each. The description is limited to
+may contain up to 50 characters. Location is limited to 50 characters. The description is limited to
 500 characters, the contact email to 30 characters, and the website URL to
 60 characters.
 requests that re-use existing event names will be rejected
@@ -335,6 +371,17 @@ The response is the updated event object with status `200 OK`. The endpoint
 returns `404 Not Found` when the event does not exist and `400 Bad Request`
 when the event ID, JSON, or host user ID is invalid. It returns `409 Conflict`
 when the updated name is already used by another event.
+
+### Cancel an event
+
+```http
+DELETE /events/:id
+```
+
+Only the event host can cancel an event. A successful cancellation returns
+`204 No Content` and removes the event along with its registrations.
+Unauthenticated requests receive `401 Unauthorized`, non-host requests receive
+`403 Forbidden`, and missing events receive `404 Not Found`.
 
 ## RSVPs
 

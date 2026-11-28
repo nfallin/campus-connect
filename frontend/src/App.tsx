@@ -160,6 +160,7 @@ function App() {
       description: formData.description.trim(),
       contactEmail: formData.contactEmail.trim(),
       websiteURL: formData.website.trim(),
+      interests: formData.interests,
     })
 
     const event = fromEventResponse(created)
@@ -235,6 +236,7 @@ function App() {
       description: formData.description.trim(),
       contactEmail: formData.contactEmail.trim(),
       websiteURL: formData.website.trim(),
+      interests: formData.interests,
     })
     const event = fromEventResponse(updated)
     setEvents((prev) =>
@@ -243,6 +245,13 @@ function App() {
       )),
     )
     setSelectedEvent(event)
+  }
+
+  const handleCancelEvent = async (eventId: number) => {
+    await api.delete(`/events/${eventId}`)
+    setEvents((prev) => prev.filter((event) => event.id !== eventId))
+    setRsvpedEventIds((prev) => prev.filter((id) => id !== eventId))
+    setSelectedEvent(null)
   }
 
   const visiblePage =
@@ -300,6 +309,7 @@ function App() {
           onRSVP={() => handleRSVP(selectedEvent.id)}
           onRemoveRSVP={() => handleRemoveRSVP(selectedEvent.id)}
           onSave={(data) => handleUpdate(selectedEvent.id, data)}
+          onCancelEvent={() => handleCancelEvent(selectedEvent.id)}
           onClose={() => setSelectedEvent(null)}
           onDownloadCalendar={() => handleDownloadCalendar(selectedEvent)}
         />
