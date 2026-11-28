@@ -33,7 +33,11 @@ html {
   position: sticky;
   top: 0;
   z-index: 3;
-  margin: -24px 0 24px;
+  margin: 0 0 32px;
   border-radius: 0 0 12px 12px;
   background: #f2f3f5;
+}
+
+.page > .card {
+  margin-top: 32px;
 }

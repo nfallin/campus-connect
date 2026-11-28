@@ -2,9 +2,9 @@
 /* Navbar */
 
 .navbar-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
   padding: 18px 20px;
   border-bottom: 1px solid #e2e4e8;
@@ -81,13 +81,12 @@
 
 @media (max-width: 760px) {
   .navbar-row {
-    flex-wrap: wrap;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
   }
 
   .navbar-links {
-    order: 3;
-    flex: 1 0 100%;
+    grid-column: 1 / -1;
     justify-content: stretch;
   }
 
