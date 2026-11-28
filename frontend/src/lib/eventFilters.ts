@@ -8,11 +8,13 @@ export type EventSortField =
   | 'endDate'
   | 'approval'
   | 'rsvp'
+  | 'interest'
 
 export type EventCriteria = {
   search: string
   club: string
   location: string
+  interest: string
   startDate: string
   endDate: string
   approval: 'all' | 'approved' | 'pending'
@@ -25,6 +27,7 @@ export const defaultEventCriteria: EventCriteria = {
   search: '',
   club: 'all',
   location: 'all',
+  interest: 'all',
   startDate: '',
   endDate: '',
   approval: 'all',
@@ -61,6 +64,7 @@ export function filterAndSortEvents(
         event.date,
         event.time,
         event.endTime,
+        ...event.interests,
         event.pending ? 'pending' : 'approved',
       ].join(' ')
 
@@ -72,6 +76,7 @@ export function filterAndSortEvents(
       && (event.clubName || 'Club not specified') !== criteria.club
     ) return false
     if (criteria.location !== 'all' && event.location !== criteria.location) return false
+    if (criteria.interest !== 'all' && !event.interests.includes(criteria.interest)) return false
     if (criteria.startDate && event.date < criteria.startDate) return false
     if (criteria.endDate && event.date > criteria.endDate) return false
     if (criteria.approval === 'approved' && event.pending) return false
@@ -98,6 +103,12 @@ export function filterAndSortEvents(
         break
       case 'location':
         result = compareText(a.location, b.location)
+        break
+      case 'interest':
+        result = compareText(
+          [...a.interests].sort().join(', '),
+          [...b.interests].sort().join(', '),
+        )
         break
       case 'endDate':
         result = (a.endDateTime ? Date.parse(a.endDateTime) : Number.POSITIVE_INFINITY)

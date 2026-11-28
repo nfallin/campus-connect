@@ -86,4 +86,48 @@ describe('filterAndSortEvents', () => {
       club: 'Club not specified',
     }).map(({ id }) => id)).toEqual([3])
   })
+
+  it('filters by interest', () => {
+    const withInterests = [
+      event({ id: 1, interests: ['Hackathons', 'Networking'] }),
+      event({ id: 2, interests: ['Social'] }),
+      event({ id: 3, interests: [] }),
+    ]
+
+    expect(filterAndSortEvents(withInterests, {
+      ...defaultEventCriteria,
+      interest: 'Hackathons',
+    }).map(({ id }) => id)).toEqual([1])
+  })
+
+  it('sorts by interest in both directions', () => {
+    const withInterests = [
+      event({ id: 1, interests: ['Social'] }),
+      event({ id: 2, interests: ['Hackathons'] }),
+    ]
+
+    expect(filterAndSortEvents(withInterests, {
+      ...defaultEventCriteria,
+      sortField: 'interest',
+      sortDirection: 'asc',
+    }).map(({ id }) => id)).toEqual([2, 1])
+
+    expect(filterAndSortEvents(withInterests, {
+      ...defaultEventCriteria,
+      sortField: 'interest',
+      sortDirection: 'desc',
+    }).map(({ id }) => id)).toEqual([1, 2])
+  })
+
+  it('includes interests in the free-text search', () => {
+    const withInterests = [
+      event({ id: 1, interests: ['Hackathons'] }),
+      event({ id: 2, interests: ['Social'] }),
+    ]
+
+    expect(filterAndSortEvents(withInterests, {
+      ...defaultEventCriteria,
+      search: 'hackathons',
+    }).map(({ id }) => id)).toEqual([1])
+  })
 })

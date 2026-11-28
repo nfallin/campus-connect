@@ -28,10 +28,12 @@ function EventSearchControls({
   const [criteria, setCriteria] = useState<EventCriteria>(defaultEventCriteria)
   const clubs = uniqueSorted(events.map((event) => event.clubName || 'Club not specified'))
   const locations = uniqueSorted(events.map((event) => event.location))
+  const interests = uniqueSorted(events.flatMap((event) => event.interests))
   const activeFilterCount = [
     criteria.search,
     criteria.club !== 'all',
     criteria.location !== 'all',
+    criteria.interest !== 'all',
     criteria.startDate,
     criteria.endDate,
     criteria.approval !== 'all',
@@ -100,6 +102,17 @@ function EventSearchControls({
           </label>
 
           <label className="event-search-field">
+            <span>Interest</span>
+            <select
+              value={criteria.interest}
+              onChange={(event) => updateCriteria('interest', event.target.value)}
+            >
+              <option value="all">All interests</option>
+              {interests.map((interest) => <option key={interest} value={interest}>{interest}</option>)}
+            </select>
+          </label>
+
+          <label className="event-search-field">
             <span>Status</span>
             <select
               value={criteria.approval}
@@ -161,6 +174,7 @@ function EventSearchControls({
               <option value="title">Title</option>
               <option value="club">Club</option>
               <option value="location">Location</option>
+              <option value="interest">Interest</option>
               <option value="approval">Approval status</option>
               {showRsvpFilter && <option value="rsvp">RSVP status</option>}
             </select>
