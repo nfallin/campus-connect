@@ -5,6 +5,7 @@ import {
   type EventCriteria,
   type EventSortField,
 } from '../lib/eventFilters'
+import FilterCombobox from './FilterCombobox'
 import './EventSearchControls.css'
 
 type EventSearchControlsProps = {
@@ -48,10 +49,6 @@ function EventSearchControls({
     setCriteria((current) => ({ ...current, [key]: value }))
   }
 
-  function updateTypedCriteria(key: 'club' | 'location', value: string) {
-    updateCriteria(key, value.trim() === '' ? 'all' : value)
-  }
-
   function clearFilters() {
     setCriteria(defaultEventCriteria)
   }
@@ -77,33 +74,23 @@ function EventSearchControls({
         </summary>
 
         <div className="event-filter-row">
-          <label className="event-search-field">
-            <span>Club</span>
-            <input
-              type="text"
-              list="event-search-club-options"
-              value={criteria.club === 'all' ? '' : criteria.club}
-              onChange={(event) => updateTypedCriteria('club', event.target.value)}
-              placeholder="All clubs"
-            />
-            <datalist id="event-search-club-options">
-              {clubs.map((club) => <option key={club} value={club} />)}
-            </datalist>
-          </label>
+          <FilterCombobox
+            id="event-search-club"
+            label="Club"
+            value={criteria.club}
+            options={clubs}
+            allLabel="All clubs"
+            onChange={(value) => updateCriteria('club', value)}
+          />
 
-          <label className="event-search-field">
-            <span>Location</span>
-            <input
-              type="text"
-              list="event-search-location-options"
-              value={criteria.location === 'all' ? '' : criteria.location}
-              onChange={(event) => updateTypedCriteria('location', event.target.value)}
-              placeholder="All locations"
-            />
-            <datalist id="event-search-location-options">
-              {locations.map((location) => <option key={location} value={location} />)}
-            </datalist>
-          </label>
+          <FilterCombobox
+            id="event-search-location"
+            label="Location"
+            value={criteria.location}
+            options={locations}
+            allLabel="All locations"
+            onChange={(value) => updateCriteria('location', value)}
+          />
 
           <label className="event-search-field">
             <span>Interest</span>

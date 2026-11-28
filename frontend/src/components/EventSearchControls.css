@@ -39,7 +39,8 @@
   margin-top: 7px;
 }
 
-.event-search-field {
+.event-search-field,
+.event-search-combobox label {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -50,7 +51,8 @@
 }
 
 .event-search-field input,
-.event-search-field select {
+.event-search-field select,
+.event-search-combobox input {
   width: 100%;
   min-height: 32px;
   padding: 5px 7px;
@@ -59,6 +61,57 @@
   background: #fff;
   color: #111;
   font: inherit;
+}
+
+.event-search-combobox {
+  position: relative;
+  min-width: 0;
+}
+
+.event-search-combobox-options {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  max-height: 180px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  overflow-y: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 10%);
+}
+
+.event-search-combobox-options li + li {
+  margin-top: 2px;
+}
+
+.event-search-combobox-options button {
+  display: block;
+  width: 100%;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.event-search-combobox-options button:hover,
+.event-search-combobox-options button:focus-visible {
+  background: #eef2ff;
+}
+
+.event-search-combobox-empty {
+  padding: 5px 7px;
+  color: #94a3b8;
+  font-weight: 400;
 }
 
 .event-filter-row button {
