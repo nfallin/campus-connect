@@ -1,6 +1,10 @@
 
 import type { Event } from '../types'
-import { fromUtcDateTimeToLocalDisplayTime } from '../lib/eventDateTime'
+import {
+  formatDateForScreenReader,
+  formatUtcDateTimeForScreenReader,
+  fromUtcDateTimeToLocalDisplayTime,
+} from '../lib/eventDateTime'
 import './EventCard.css'
 
 type EventCardProps = {
@@ -62,8 +66,31 @@ function EventCard({
         <span className="event-section">
           <span className="event-label">When</span>
           <span className="event-value">
-            {formatDate(event.date)} &middot; {event.time}
-            {event.endDateTime && ` - ${fromUtcDateTimeToLocalDisplayTime(event.endDateTime)}`}
+            <time dateTime={event.date}>
+              <span className="visually-hidden">{formatDateForScreenReader(event.date)}</span>
+              <span aria-hidden="true">{formatDate(event.date)}</span>
+            </time>
+            <span aria-hidden="true"> &middot; </span>
+            <time dateTime={event.dateTime}>
+              <span className="visually-hidden">
+                {formatUtcDateTimeForScreenReader(event.dateTime)}
+              </span>
+              <span aria-hidden="true">{event.time}</span>
+            </time>
+            {event.endDateTime && (
+              <>
+                <span aria-hidden="true"> - </span>
+                <span className="visually-hidden"> to </span>
+                <time dateTime={event.endDateTime}>
+                  <span className="visually-hidden">
+                    {formatUtcDateTimeForScreenReader(event.endDateTime)}
+                  </span>
+                  <span aria-hidden="true">
+                    {fromUtcDateTimeToLocalDisplayTime(event.endDateTime)}
+                  </span>
+                </time>
+              </>
+            )}
           </span>
         </span>
 

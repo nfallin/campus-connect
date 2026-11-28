@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import EventForm, { type EventFormData } from './EventForm'
 import type { Event } from '../types'
 import {
+  formatDateForScreenReader,
+  formatUtcDateTimeForScreenReader,
   fromUtcDateTimeToLocalDisplayTime,
   fromUtcDateTimeToLocalTime,
 } from '../lib/eventDateTime'
@@ -184,9 +186,13 @@ function EventDetails({
               {event.interests.length > 0 && (
                 <div className="event-details-section">
                   <span className="event-details-label">Interests</span>
-                  <div className="event-details-interests">
+                  <div className="event-details-interests" role="list" aria-label="Event interests">
                     {event.interests.map((interest) => (
-                      <span className="event-details-interest-tag" key={interest}>
+                      <span
+                        className="event-details-interest-tag"
+                        role="listitem"
+                        key={interest}
+                      >
                         {interest}
                       </span>
                     ))}
@@ -197,8 +203,33 @@ function EventDetails({
               <div className="event-details-section">
                 <span className="event-details-label">When</span>
                 <p className="event-details-value">
-                  {event.date} &middot; {event.time}
-                  {event.endDateTime && ` - ${fromUtcDateTimeToLocalDisplayTime(event.endDateTime)}`}
+                  <time dateTime={event.date}>
+                    <span className="visually-hidden">
+                      {formatDateForScreenReader(event.date)}
+                    </span>
+                    <span aria-hidden="true">{event.date}</span>
+                  </time>
+                  <span aria-hidden="true"> &middot; </span>
+                  <time dateTime={event.dateTime}>
+                    <span className="visually-hidden">
+                      {formatUtcDateTimeForScreenReader(event.dateTime)}
+                    </span>
+                    <span aria-hidden="true">{event.time}</span>
+                  </time>
+                  {event.endDateTime && (
+                    <>
+                      <span aria-hidden="true"> - </span>
+                      <span className="visually-hidden"> to </span>
+                      <time dateTime={event.endDateTime}>
+                        <span className="visually-hidden">
+                          {formatUtcDateTimeForScreenReader(event.endDateTime)}
+                        </span>
+                        <span aria-hidden="true">
+                          {fromUtcDateTimeToLocalDisplayTime(event.endDateTime)}
+                        </span>
+                      </time>
+                    </>
+                  )}
                 </p>
               </div>
 
