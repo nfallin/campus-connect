@@ -146,6 +146,13 @@ button:disabled,
   transform: none;
 }
 
+.button-primary:disabled {
+  background: #a51f36;
+  border-color: #a51f36;
+  border-bottom-color: #851a2c;
+  color: #fff;
+}
+
 h1,
 h2 {
   font-family: var(--heading);
