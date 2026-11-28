@@ -38,6 +38,61 @@ html {
   background: #f2f3f5;
 }
 
+.skip-link {
+  position: fixed;
+  display: inline-flex;
+  align-items: center;
+  width: 1px;
+  height: 1px;
+  top: 0;
+  left: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  z-index: 20;
+  border-radius: 6px;
+  background: var(--brand-dark);
+  color: #fff;
+  text-decoration: none;
+}
+
+.skip-link:focus-visible {
+  width: auto;
+  height: auto;
+  top: 8px;
+  left: 8px;
+  padding: 10px 14px;
+  overflow: visible;
+  clip-path: none;
+}
+
+.page main h1:focus-visible {
+  outline: 3px solid #6f1524;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 .page > .card {
   margin-top: 32px;
+}
+
+@media (min-width: 721px) and (min-height: 700px) {
+  .page-create-event {
+    padding-bottom: 12px;
+  }
+
+  .page-create-event .navbar {
+    margin-bottom: 12px;
+  }
 }

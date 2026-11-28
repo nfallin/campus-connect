@@ -109,8 +109,8 @@ button,
 }
 
 .button-secondary {
-  border: 1px solid #cbd5e1;
-  border-bottom: 3px solid #94a3b8;
+  border: 1px solid #64748b;
+  border-bottom: 3px solid #475569;
   border-radius: 7px;
   background: #f8fafc;
   color: #334155;
@@ -130,17 +130,17 @@ button,
 }
 
 button:focus-visible,
-.button:focus-visible {
-  outline: 3px solid rgb(165 31 54 / 35%);
+a:focus-visible {
+  outline: 3px solid #6f1524;
   outline-offset: 3px;
 }
 
 button:disabled,
 .button:disabled {
-  background: #cbd5e1;
+  background: #e2e8f0;
   border-color: #cbd5e1;
   border-bottom-color: #94a3b8;
-  color: #64748b;
+  color: #475569;
   cursor: not-allowed;
   box-shadow: none;
   transform: none;

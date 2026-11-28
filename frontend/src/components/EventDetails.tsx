@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import EventForm, { type EventFormData } from './EventForm'
 import type { Event } from '../types'
 import {
@@ -15,6 +15,7 @@ type EventDetailsProps = {
   isOwner: boolean
   onRSVP: () => void
   onRemoveRSVP: () => void
+  onSignIn: () => void
   onSave: (data: EventFormData) => Promise<void>
   onCancelEvent: () => Promise<void>
   onClose: () => void
@@ -52,6 +53,7 @@ function EventDetails({
   isOwner,
   onRSVP,
   onRemoveRSVP,
+  onSignIn,
   onSave,
   onCancelEvent,
   onClose,
@@ -59,6 +61,67 @@ function EventDetails({
 }: EventDetailsProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [isCancelling, setIsCancelling] = useState(false)
+  const dialogRef = useRef<HTMLElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const editButtonRef = useRef<HTMLButtonElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const wasEditingRef = useRef(false)
+
+  useEffect(() => {
+    previousFocusRef.current = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null
+    closeButtonRef.current?.focus()
+
+    return () => {
+      if (previousFocusRef.current?.isConnected) {
+        previousFocusRef.current.focus()
+      } else {
+        document.querySelector<HTMLElement>('main h1[tabindex="-1"]')?.focus()
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    if (isEditing) {
+      dialogRef.current?.querySelector<HTMLElement>(
+        'input:not([type="checkbox"]), select, textarea',
+      )?.focus()
+    } else if (wasEditingRef.current) {
+      editButtonRef.current?.focus()
+    }
+    wasEditingRef.current = isEditing
+  }, [isEditing])
+
+  function handleDialogKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      onClose()
+      return
+    }
+
+    if (event.key !== 'Tab' || !dialogRef.current) return
+
+    const focusableElements = Array.from(
+      dialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((element) => element.getClientRects().length > 0)
+    if (focusableElements.length === 0) {
+      event.preventDefault()
+      return
+    }
+
+    const first = focusableElements[0]
+    const last = focusableElements[focusableElements.length - 1]
+    if (event.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && (document.activeElement === last || !dialogRef.current.contains(document.activeElement))) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
 
   async function handleCancelEvent() {
     if (!window.confirm(`Delete "${event.title}"? This will permanently remove the event and its registrations.`)) {
@@ -83,16 +146,18 @@ function EventDetails({
   return (
     <div className="event-details-backdrop" onClick={onClose}>
       <section
+        ref={dialogRef}
         className={`event-details${isEditing ? ' event-details-is-editing' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="event-details-title"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={handleDialogKeyDown}
       >
         <div className="event-details-header">
           <span />
           <h2 id="event-details-title">{isEditing ? 'Edit event' : event.title}</h2>
-          <button type="button" className="button button-secondary event-details-close" onClick={onClose}>
+          <button ref={closeButtonRef} type="button" className="button button-secondary event-details-close" onClick={onClose}>
             Close
           </button>
         </div>
@@ -170,8 +235,9 @@ function EventDetails({
               <button
                 type="button"
                 className="button button-primary create-btn event-details-rsvp"
-                onClick={hasRSVPed ? onRemoveRSVP : onRSVP}
-                disabled={disabled || event.pending || isLoading}
+                onClick={disabled ? onSignIn : hasRSVPed ? onRemoveRSVP : onRSVP}
+                disabled={event.pending || isLoading}
+                title={disabled ? 'Sign in to register for this event' : undefined}
               >
                 {isLoading
                   ? 'Please wait...'
@@ -185,6 +251,7 @@ function EventDetails({
               </button>
               {isOwner && (
                 <button
+                  ref={editButtonRef}
                   type="button"
                   className="button button-secondary event-details-edit-toggle"
                   onClick={() => setIsEditing(true)}

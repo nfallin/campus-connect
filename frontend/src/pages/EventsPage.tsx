@@ -9,6 +9,7 @@ type EventsPageProps = {
   disabled: boolean
   onRSVP: (eventId: number) => void
   onRemoveRSVP: (eventId: number) => void
+  onSignIn: () => void
   onOpenEvent: (event: Event) => void
 }
 
@@ -19,13 +20,14 @@ function EventsPage({
   disabled,
   onRSVP,
   onRemoveRSVP,
+  onSignIn,
   onOpenEvent,
 }: EventsPageProps) {
   return (
-    <main className="events-page">
+    <main className="events-page" id="main-content" tabIndex={-1}>
       <div className="events-page-heading">
         <div>
-          <h1 className="events-heading">Browse events</h1>
+          <h1 className="events-heading" tabIndex={-1}>Browse events</h1>
           <p className="events-count">
             {events.length} {events.length === 1 ? 'event' : 'events'}
           </p>
@@ -45,6 +47,7 @@ function EventsPage({
               disabled={disabled}
               onRSVP={() => onRSVP(event.id)}
               onRemoveRSVP={() => onRemoveRSVP(event.id)}
+              onSignIn={onSignIn}
               onOpen={() => onOpenEvent(event)}
             />
           ))}

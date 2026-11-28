@@ -7,6 +7,7 @@ type MyEventsPageProps = {
   rsvpLoading: number[]
   disabled: boolean
   onRemoveRSVP: (eventId: number) => void
+  onSignIn: () => void
   onOpenEvent: (event: Event) => void
 }
 
@@ -15,11 +16,12 @@ function MyEventsPage({
   rsvpLoading,
   disabled,
   onRemoveRSVP,
+  onSignIn,
   onOpenEvent,
 }: MyEventsPageProps) {
   return (
-    <main className="events-page">
-      <h2 className="events-heading">My Events</h2>
+    <main className="events-page" id="main-content" tabIndex={-1}>
+      <h1 className="events-heading" tabIndex={-1}>My Events</h1>
 
       {disabled ? (
         <p  className="events-empty">
@@ -40,6 +42,7 @@ function MyEventsPage({
               disabled={disabled}
               onRSVP={() => {}}
               onRemoveRSVP={() => onRemoveRSVP(event.id)}
+              onSignIn={onSignIn}
               onOpen={() => onOpenEvent(event)}
             />
           ))}
