@@ -1,10 +1,10 @@
-
 import type { Event } from '../types'
 import {
   formatDateForScreenReader,
   formatUtcDateTimeForScreenReader,
   fromUtcDateTimeToLocalDisplayTime,
 } from '../lib/eventDateTime'
+import EventImage from './EventImage'
 import './EventCard.css'
 
 type EventCardProps = {
@@ -40,12 +40,13 @@ function EventCard({
 }: EventCardProps) {
   return (
     <li className="event-item">
+      <EventImage eventId={event.id} hasImage={event.hasImage} />
       <button
         type="button"
         className="event-item-open"
         aria-haspopup="dialog"
-        onClick={(event) => {
-          event.currentTarget.focus()
+        onClick={(clickEvent) => {
+          clickEvent.currentTarget.focus()
           onOpen()
         }}
       >

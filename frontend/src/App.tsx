@@ -138,11 +138,12 @@ function App() {
     window.location.hash = '#login'
   }
 
+
   const handleCreate = async (formData: EventFormData) => {
     if (!currentUser) {
       throw new Error('Please log in before creating an event.')
     }
-
+  
     const created = await api.post<EventResponse>('/events', {
       name: formData.title.trim(),
       dateTime: toUtcDateTime(
@@ -161,14 +162,35 @@ function App() {
       websiteURL: formData.website.trim(),
       interests: formData.interests,
     })
-
+  
+    let imageUploadFailed = false
+  
+    if (formData.imageFile) {
+      try {
+        await api.uploadEventImage(created.id, formData.imageFile)
+      } catch (err) {
+        console.error('Event created, but image upload failed', err)
+        imageUploadFailed = true
+      }
+    }
+  
     const event = fromEventResponse(created)
 
+    if (formData.imageFile && !imageUploadFailed) {
+      event.hasImage = true
+    }
+  
     setEvents((prev) =>
       sortEventsChronologically([...prev, event])
     )
-
+  
     window.location.hash = '#events'
+  
+    if (imageUploadFailed) {
+      alert(
+        'Your event was created, but its image could not be uploaded. You can try adding it again by editing the event.',
+      )
+    }
   }
 
 
@@ -218,6 +240,7 @@ function App() {
     }
   }
 
+  
   const handleUpdate = async (eventId: number, formData: EventFormData) => {
     const updated = await api.patch<EventResponse>(`/events/${eventId}`, {
       name: formData.title.trim(),
@@ -237,13 +260,43 @@ function App() {
       websiteURL: formData.website.trim(),
       interests: formData.interests,
     })
+  
+    let imageChangeFailed = false
+  
+    try {
+      if (formData.imageFile) {
+        await api.uploadEventImage(eventId, formData.imageFile)
+      } else if (formData.removeImage) {
+        await api.deleteEventImage(eventId)
+      }
+    } catch (err) {
+      console.error('Event updated, but image change failed', err)
+      imageChangeFailed = true
+    }
+  
     const event = fromEventResponse(updated)
+
+    if (formData.imageFile && !imageChangeFailed) {
+      event.hasImage = true
+    } else if (formData.removeImage && !imageChangeFailed) {
+      event.hasImage = false
+    }
+  
     setEvents((prev) =>
-      sortEventsChronologically(prev.map((current) =>
-        current.id === event.id ? event : current
-      )),
+      sortEventsChronologically(
+        prev.map((current) =>
+          current.id === event.id ? event : current
+        )
+      ),
     )
+  
     setSelectedEvent(event)
+  
+    if (imageChangeFailed) {
+      alert(
+        'Your event details were updated, but the image could not be changed. Please try again.',
+      )
+    }
   }
 
   const handleCancelEvent = async (eventId: number) => {

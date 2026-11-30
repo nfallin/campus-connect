@@ -14,6 +14,7 @@ function event(overrides: Partial<Event>): Event {
     time: '6:00 PM',
     location: 'Student Center',
     clubName: 'Chess Club',
+    hasImage: false,
     interests: [],
     description: 'Community gathering',
     contactEmail: 'chess@example.com',

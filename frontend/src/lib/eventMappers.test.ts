@@ -17,6 +17,7 @@ describe('fromEventResponse (Kaavya Jethwa)', () => {
     websiteURL: 'https://acm.example.com',
     attendeeCount: 3,
     hostUserId: 7,
+    hasImage: false,
     interests: ['Career', 'Computer Science'],
   }
 

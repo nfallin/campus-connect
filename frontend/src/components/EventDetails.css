@@ -246,3 +246,24 @@
     font-size: 22px;
   }
 }
+
+.event-image-container {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.event-image {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.event-details-image {
+  margin-bottom: 20px;
+}
+
+.event-details-image .event-image {
+  max-height: 320px;
+}
