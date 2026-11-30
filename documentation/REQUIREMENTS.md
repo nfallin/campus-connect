@@ -1,33 +1,38 @@
-## User Requirements
+# User Requirements
 
-# Discover:
-- A user should be able to view the list of all existing campus events.
-- A user should be able to see a newly created event appear in the event list immediately after creation.
-- A user should be able to view events within the app without creating an account first.
-- A user should be able to scroll through the list of events like a mobile app.
+## Discover:
+- A user should be able to view approved campus events without creating an account.
+- A user should be able to view approved events in the event list.
+- A user should be able to search events by title, club, location, description, contact email, website, date, time, interests, or approval status.
+- A user should be able to filter events by club, location, interest, approval status, and start or end date.
+- A user should be able to sort events by start date, end date, title, club, location, interest, or approval status, in ascending or descending order.
+- A user should be able to see the number of events matching the current search and filters.
+- A user should be able to clear active search and filters.
+- A user should see a message when no events exist or when no events match the search and filters.
 
+## Inspect
+- A user should be able to open an event from the list and see its title, start time, location, and description.
+A user should be able to open an event from the list and see its optional end time, organization, interest, contact email, and website if they were provided by the creator.
+- A user should be able to open event contact websites and email links when they are provided.
+- A user should be able to download an approved event as an iCalendar (`.ics`) file for use in a calendar application.
 
-# Inspect:
-- A user should be able to see any event's title, date, time, location, description, hosting club, and optionally provided contact email and website link.
-- A user should be able to open an event's full details from the event list to see all of its information in one place.
-- A user should be able to see a message indicating no events exist when the event list is empty.
-- A user should be able to see contact information and website link link for an event when it was provided by its host.
+## Connect
+- A user should be able to create an account with a username, email address, and password of at least eight characters.
+- A user should be able to log in with either a username or email address and a password.
+- A signed-in user should remain signed in across page refreshes until they log out or the stored session token becomes invalid.
+- A signed-in user should be able to log out at any time.
 
-# Manage:
-- A user should be able to RSVP to an event once they have signed into an account.
-- A user should be able to remove their RSVP to any event they registered for.
-- A user should be able to see a list of only events they’ve RSVP’d to
-- A user should be able to see a message indicating no RSVP'd events when their RSVP list is empty.
+## Manage
+- A signed-in user should be able to register for an approved event.
+- A signed-in user should be able to cancel an existing event registration.
+- A signed-in user should be able to view only the events for which they are registered.
+- A signed-in user should see a message when their registered-events list is empty.
+- A signed-in user should not be able to manage another user's registrations.
 
-# Connect:
-- A user should be able to register an account by entering a name and an email.
-- A user should be able to sign back into an account they previously created by entering the same name and email.
-- A user should be able to see a message indicating whether they just created an account or signed into an existing one.
-- A user should be able to log out of their account at any time.
-
-# Host:
-- A user should be able to create a new event by entering a title, date, time, location, description, and hosting club.
-- A user should be able to optionally provide a contact email and/or website when creating an event.
-- A user should be able to see a list of all missing requirements if they haven't filled every condition for creating an event
-- A user should be able to see an error message if they try to create an event whose name is already in use.
-- A user should be able to edit the details of an event that they created, but not an event created by another user.
+## Host
+- A signed-in user should be able to create an event with a title, date, start time, location, and description.
+- A user should be able to optionally provide an organization name, end time, contact email, website, and up to five interest tags.
+- A user should see all missing or invalid fields when attempting to submit an incomplete or invalid event.
+- A user should be able to edit their own event.
+- A user should be able to delete their own event, including removing its registrations.
+- A host should see validation errors when event creation or editing fails.
