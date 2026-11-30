@@ -63,7 +63,7 @@
 
 .create-event-page {
   width: 100%;
-  margin-top: 22px;
+  margin-top: 6px;
   text-align: left;
 }
 
@@ -345,7 +345,7 @@
 
 @media (max-width: 680px) {
   .create-event-page {
-    margin-top: 18px;
+    margin-top: 2px;
   }
 }
 
