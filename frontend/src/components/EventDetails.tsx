@@ -3,7 +3,6 @@ import EventForm, { type EventFormData } from './EventForm'
 import type { Event } from '../types'
 import {
   formatDateForScreenReader,
-  formatUtcDateTimeForScreenReader,
   fromUtcDateTimeToLocalDisplayTime,
   fromUtcDateTimeToLocalTime,
 } from '../lib/eventDateTime'
@@ -64,7 +63,7 @@ function EventDetails({
   onDownloadCalendar,
 }: EventDetailsProps) {
   const [isEditing, setIsEditing] = useState(false)
-  const imageUrl = useEventImage(event.id, event.hasImage)
+  const imageUrl = useEventImage(event.id, event.hasImage, event.imageVersion)
   const [isCancelling, setIsCancelling] = useState(false)
   const dialogRef = useRef<HTMLElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -99,6 +98,10 @@ function EventDetails({
   }, [isEditing])
 
   function handleDialogKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.target instanceof Element && event.target.closest('dialog[open]')) {
+      return
+    }
+
     if (event.key === 'Escape') {
       event.preventDefault()
       onClose()
@@ -185,91 +188,92 @@ function EventDetails({
         ) : (
           <>
             <div className="event-details-content">
-              <EventImage
-                eventId={event.id}
-                hasImage={event.hasImage}
-                className="event-details-image"
-              />
-              <p className="event-details-club">{event.clubName || 'Club not specified'}</p>
-
-              {event.interests.length > 0 && (
-                <div className="event-details-section">
-                  <span className="event-details-label">Interests</span>
-                  <div className="event-details-interests" role="list" aria-label="Event interests">
-                    {event.interests.map((interest) => (
-                      <span
-                        className="event-details-interest-tag"
-                        role="listitem"
-                        key={interest}
-                      >
-                        {interest}
-                      </span>
-                    ))}
+              <div className={`event-details-layout${event.hasImage ? ' event-details-has-image' : ''}`}>
+                <div className="event-details-info">
+                  <div className="event-details-section event-details-organization">
+                    <span className="event-details-label">Organization</span>
+                    <p className="event-details-club">{event.clubName || 'Club not specified'}</p>
                   </div>
-                </div>
-              )}
 
-              <div className="event-details-section">
-                <span className="event-details-label">When</span>
-                <p className="event-details-value">
-                  <time dateTime={event.date}>
-                    <span className="visually-hidden">
-                      {formatDateForScreenReader(event.date)}
-                    </span>
-                    <span aria-hidden="true">{event.date}</span>
-                  </time>
-                  <span aria-hidden="true"> &middot; </span>
-                  <time dateTime={event.dateTime}>
-                    <span className="visually-hidden">
-                      {formatUtcDateTimeForScreenReader(event.dateTime)}
-                    </span>
-                    <span aria-hidden="true">{event.time}</span>
-                  </time>
-                  {event.endDateTime && (
-                    <>
-                      <span aria-hidden="true"> - </span>
-                      <span className="visually-hidden"> to </span>
-                      <time dateTime={event.endDateTime}>
-                        <span className="visually-hidden">
-                          {formatUtcDateTimeForScreenReader(event.endDateTime)}
-                        </span>
-                        <span aria-hidden="true">
-                          {fromUtcDateTimeToLocalDisplayTime(event.endDateTime)}
-                        </span>
-                      </time>
-                    </>
+                  {event.interests.length > 0 && (
+                    <div className="event-details-section">
+                      <span className="event-details-label">Interests</span>
+                      <div className="event-details-interests" role="list" aria-label="Event interests">
+                        {event.interests.map((interest) => (
+                          <span
+                            className="event-details-interest-tag"
+                            role="listitem"
+                            key={interest}
+                          >
+                            {interest}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   )}
-                </p>
-              </div>
 
-              <div className="event-details-section">
-                <span className="event-details-label">Where</span>
-                <p className="event-details-value">{event.location}</p>
-              </div>
-
-              <div className="event-details-section">
-                <span className="event-details-label">About</span>
-                <p className="event-details-value event-details-description">
-                  {event.description || 'No description provided.'}
-                </p>
-              </div>
-
-              {(event.contactEmail || event.website) && (
-                <div className="event-details-section">
-                  <span className="event-details-label">Contact</span>
-                  <div className="event-details-value event-details-contact">
-                    {event.contactEmail && (
-                      <a href={`mailto:${event.contactEmail}`}>{event.contactEmail}</a>
-                    )}
-                    {event.contactEmail && event.website && ' · '}
-                    {event.website && (
-                      <a href={toWebsiteHref(event.website)} target="_blank" rel="noreferrer">
-                        {event.website}
-                      </a>
-                    )}
+                  <div className="event-details-section">
+                    <span className="event-details-label">When</span>
+                    <div className="event-details-when">
+                      <time dateTime={event.date}>
+                        {formatDateForScreenReader(event.date)}
+                      </time>
+                      <div>
+                        <time dateTime={event.dateTime}>{event.time}</time>
+                        {event.endDateTime && (
+                          <>
+                            {' to '}
+                            <time dateTime={event.endDateTime}>
+                              {fromUtcDateTimeToLocalDisplayTime(event.endDateTime)}
+                            </time>
+                          </>
+                        )}
+                      </div>
+                    </div>
                   </div>
+
+                  <div className="event-details-section">
+                    <span className="event-details-label">Where</span>
+                    <p className="event-details-value">{event.location}</p>
+                  </div>
+
+                  <div className="event-details-section">
+                    <span className="event-details-label">About this event</span>
+                    <p className="event-details-value event-details-description">
+                      {event.description || 'No description provided.'}
+                    </p>
+                  </div>
+
+                  {(event.contactEmail || event.website) && (
+                    <div className="event-details-section">
+                      <span className="event-details-label">Contact</span>
+                      <div className="event-details-value event-details-contact">
+                        {event.contactEmail && (
+                          <a href={`mailto:${event.contactEmail}`}>{event.contactEmail}</a>
+                        )}
+                        {event.contactEmail && event.website && ' · '}
+                        {event.website && (
+                          <a href={toWebsiteHref(event.website)} target="_blank" rel="noreferrer">
+                            {event.website}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
+
+                {event.hasImage && (
+                  <div className="event-details-image-slot">
+                    <EventImage
+                      eventId={event.id}
+                      hasImage={event.hasImage}
+                      imageVersion={event.imageVersion}
+                      alt={`Event poster for ${event.title}`}
+                      className="event-details-image"
+                    />
+                  </div>
+                )}
+              </div>
             </div>
             <div className="event-details-actions">
               <button

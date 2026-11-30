@@ -4,7 +4,6 @@ import {
   formatUtcDateTimeForScreenReader,
   fromUtcDateTimeToLocalDisplayTime,
 } from '../lib/eventDateTime'
-import EventImage from './EventImage'
 import './EventCard.css'
 
 type EventCardProps = {
@@ -40,7 +39,6 @@ function EventCard({
 }: EventCardProps) {
   return (
     <li className="event-item">
-      <EventImage eventId={event.id} hasImage={event.hasImage} />
       <button
         type="button"
         className="event-item-open"
@@ -64,40 +62,42 @@ function EventCard({
           )}
         </span>
 
-        <span className="event-section">
-          <span className="event-label">When</span>
-          <span className="event-value">
-            <time dateTime={event.date}>
-              <span className="visually-hidden">{formatDateForScreenReader(event.date)}</span>
-              <span aria-hidden="true">{formatDate(event.date)}</span>
-            </time>
-            <span aria-hidden="true"> &middot; </span>
-            <time dateTime={event.dateTime}>
-              <span className="visually-hidden">
-                {formatUtcDateTimeForScreenReader(event.dateTime)}
-              </span>
-              <span aria-hidden="true">{event.time}</span>
-            </time>
-            {event.endDateTime && (
-              <>
-                <span aria-hidden="true"> - </span>
-                <span className="visually-hidden"> to </span>
-                <time dateTime={event.endDateTime}>
-                  <span className="visually-hidden">
-                    {formatUtcDateTimeForScreenReader(event.endDateTime)}
-                  </span>
-                  <span aria-hidden="true">
-                    {fromUtcDateTimeToLocalDisplayTime(event.endDateTime)}
-                  </span>
-                </time>
-              </>
-            )}
+        <span className="event-meta-grid">
+          <span className="event-section">
+            <span className="event-label">When</span>
+            <span className="event-value">
+              <time dateTime={event.date}>
+                <span className="visually-hidden">{formatDateForScreenReader(event.date)}</span>
+                <span aria-hidden="true">{formatDate(event.date)}</span>
+              </time>
+              <span aria-hidden="true"> &middot; </span>
+              <time dateTime={event.dateTime}>
+                <span className="visually-hidden">
+                  {formatUtcDateTimeForScreenReader(event.dateTime)}
+                </span>
+                <span aria-hidden="true">{event.time}</span>
+              </time>
+              {event.endDateTime && (
+                <>
+                  <span aria-hidden="true"> - </span>
+                  <span className="visually-hidden"> to </span>
+                  <time dateTime={event.endDateTime}>
+                    <span className="visually-hidden">
+                      {formatUtcDateTimeForScreenReader(event.endDateTime)}
+                    </span>
+                    <span aria-hidden="true">
+                      {fromUtcDateTimeToLocalDisplayTime(event.endDateTime)}
+                    </span>
+                  </time>
+                </>
+              )}
+            </span>
           </span>
-        </span>
 
-        <span className="event-section">
-          <span className="event-label">Where</span>
-          <span className="event-value">{event.location}</span>
+          <span className="event-section">
+            <span className="event-label">Where</span>
+            <span className="event-value">{event.location}</span>
+          </span>
         </span>
       </button>
 

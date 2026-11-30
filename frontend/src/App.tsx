@@ -178,6 +178,7 @@ function App() {
 
     if (formData.imageFile && !imageUploadFailed) {
       event.hasImage = true
+      event.imageVersion = Date.now()
     }
   
     setEvents((prev) =>
@@ -262,12 +263,15 @@ function App() {
     })
   
     let imageChangeFailed = false
+    let imageChanged = false
   
     try {
       if (formData.imageFile) {
         await api.uploadEventImage(eventId, formData.imageFile)
+        imageChanged = true
       } else if (formData.removeImage) {
         await api.deleteEventImage(eventId)
+        imageChanged = true
       }
     } catch (err) {
       console.error('Event updated, but image change failed', err)
@@ -280,6 +284,9 @@ function App() {
       event.hasImage = true
     } else if (formData.removeImage && !imageChangeFailed) {
       event.hasImage = false
+    }
+    if (imageChanged && !imageChangeFailed) {
+      event.imageVersion = Date.now()
     }
   
     setEvents((prev) =>

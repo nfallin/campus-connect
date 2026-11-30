@@ -57,11 +57,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return JSON.parse(text) as T
 }
 
-async function download(path: string): Promise<Blob> {
+async function download(path: string, cache?: RequestCache): Promise<Blob> {
   const res = await fetch(`${BASE_URL}${path}`, {
     headers: getStoredToken()
       ? { Authorization: `Bearer ${getStoredToken()}` }
       : {},
+    cache,
   })
 
   if (!res.ok) {
@@ -110,8 +111,11 @@ export const api = {
       method: 'DELETE',
     }),
 
-  getEventImage: (eventId: number) =>
-    download(`/events/${eventId}/image`),
+  getEventImage: (eventId: number, imageVersion?: number) =>
+    download(
+      `/events/${eventId}/image?v=${imageVersion ?? Date.now()}`,
+      'no-store',
+    ),
 
   download,
 }

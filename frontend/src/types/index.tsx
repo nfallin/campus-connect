@@ -26,6 +26,7 @@ export type Event = {
   contactEmail: string
   website: string
   hasImage: boolean
+  imageVersion?: number
   hostUserId: number
   interests: EventInterest[]
 }
