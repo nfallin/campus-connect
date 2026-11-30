@@ -179,6 +179,10 @@ function App() {
     }
   
     const event = fromEventResponse(created)
+
+    if (formData.imageFile && !imageUploadFailed) {
+      event.hasImage = true
+    }
   
     setEvents((prev) =>
       sortEventsChronologically([...prev, event])
@@ -274,6 +278,12 @@ function App() {
     }
   
     const event = fromEventResponse(updated)
+
+    if (formData.imageFile && !imageChangeFailed) {
+      event.hasImage = true
+    } else if (formData.removeImage && !imageChangeFailed) {
+      event.hasImage = false
+    }
   
     setEvents((prev) =>
       sortEventsChronologically(
