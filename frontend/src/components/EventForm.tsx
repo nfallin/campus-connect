@@ -43,13 +43,21 @@ export type EventFormData = {
   description: string
   contactEmail: string
   website: string
+  imageFile?: File
+  removeImage?: boolean
   interests: EventInterest[]
 }
+
+type ValidatedField = Exclude<
+  keyof EventFormData,
+  'imageFile' | 'removeImage'
+>
 
 type EventFormProps = {
   onSubmit: (data: EventFormData) => Promise<void>
   disabled?: boolean
   initialData?: EventFormData
+  initialImageUrl?: string
   submitLabel?: string
   submittingLabel?: string
   onCancel?: () => void
@@ -59,6 +67,7 @@ function EventForm({
   onSubmit,
   disabled = false,
   initialData,
+  initialImageUrl,
   submitLabel = 'Create event',
   submittingLabel = 'Creating...',
   onCancel,
@@ -78,13 +87,31 @@ function EventForm({
   const [description, setDescription] = useState(initialData?.description ?? '')
   const [contactEmail, setContactEmail] = useState(initialData?.contactEmail ?? '')
   const [website, setWebsite] = useState(initialData?.website ?? '')
+  const [imageFile, setImageFile] = useState<File | undefined>()
+  const [removeImage, setRemoveImage] = useState(false)
+  const [imageError, setImageError] = useState('')
+  const [imagePreview, setImagePreview] = useState('')
+
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview('')
+      return
+    }
+
+    const previewUrl = URL.createObjectURL(imageFile)
+    setImagePreview(previewUrl)
+
+    return () => URL.revokeObjectURL(previewUrl)
+  }, [imageFile])
+
   const [interests, setInterests] = useState<EventInterest[]>(initialData?.interests ?? [])
   const [interestOptions, setInterestOptions] = useState<EventInterest[]>([])
   const [interestsLoading, setInterestsLoading] = useState(true)
   const [interestLoadError, setInterestLoadError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
-  const [touched, setTouched] = useState<Partial<Record<keyof EventFormData, boolean>>>({})
+
+  const [touched, setTouched] = useState<Partial<Record<ValidatedField, boolean>>>({})
   const [submitAttempted, setSubmitAttempted] = useState(false)
 
   useEffect(() => {
@@ -107,9 +134,11 @@ function EventForm({
   }, [])
 
   const dateBounds = getEventDateBounds()
-  const endTime = endHour || endMinute
-    ? to24HourTime(endHour, endMinute, endPeriod) || 'incomplete'
-    : ''
+
+  const endTime =
+    endHour || endMinute
+      ? to24HourTime(endHour, endMinute, endPeriod) || 'incomplete'
+      : ''
 
   const formData: EventFormData = {
     title,
@@ -123,17 +152,19 @@ function EventForm({
     description,
     contactEmail,
     website,
+    imageFile,
+    removeImage,
     interests,
   }
 
   const inputErrors = getEventInputErrorMap(formData)
   const canSubmit = !disabled && !submitting && !interestsLoading && !interestLoadError
 
-  function getVisibleError(field: keyof EventFormData) {
+  function getVisibleError(field: ValidatedField) {
     return submitAttempted || touched[field] ? inputErrors[field] : undefined
   }
 
-  function markTouched(field: keyof EventFormData) {
+  function markTouched(field: ValidatedField) {
     setTouched((prev) => ({ ...prev, [field]: true }))
   }
 
@@ -151,10 +182,35 @@ function EventForm({
     setDescription('')
     setContactEmail('')
     setWebsite('')
+    setImageFile(undefined)
+    setRemoveImage(false)
+    setImageError('')
     setInterests([])
   }
 
-async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
+  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+
+    if (!file) return
+
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      setImageError('Please select a JPEG or PNG image.')
+      e.target.value = ''
+      return
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError('Image must be 5 MB or smaller.')
+      e.target.value = ''
+      return
+    }
+
+    setImageError('')
+    setImageFile(file)
+    setRemoveImage(false)
+  }
+
+  async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault()
     setSubmitAttempted(true)
 
@@ -193,7 +249,11 @@ async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
           aria-invalid={Boolean(getVisibleError('title'))}
           aria-describedby={getVisibleError('title') ? 'title-error' : undefined}
         />
-        {getVisibleError('title') && <p className="field-error" id="title-error">{getVisibleError('title')}</p>}
+        {getVisibleError('title') && (
+          <p className="field-error" id="title-error">
+            {getVisibleError('title')}
+          </p>
+        )}
       </div>
 
       <div className="event-date-times field-wide">
@@ -210,7 +270,11 @@ async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
             aria-invalid={Boolean(getVisibleError('date'))}
             aria-describedby={getVisibleError('date') ? 'date-error' : undefined}
           />
-          {getVisibleError('date') && <p className="field-error" id="date-error">{getVisibleError('date')}</p>}
+          {getVisibleError('date') && (
+            <p className="field-error" id="date-error">
+              {getVisibleError('date')}
+            </p>
+          )}
         </div>
 
         <div className={`field${getVisibleError('hour') || getVisibleError('minute') ? ' field-invalid' : ''}`}>
@@ -269,7 +333,9 @@ async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
             </div>
           </div>
           {(getVisibleError('hour') || getVisibleError('minute')) && (
-            <p className="field-error">{getVisibleError('hour') || getVisibleError('minute')}</p>
+            <p className="field-error">
+              {getVisibleError('hour') || getVisibleError('minute')}
+            </p>
           )}
         </div>
 
@@ -324,7 +390,11 @@ async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
               </button>
             </div>
           </div>
-          {getVisibleError('endTime') && <p className="field-error" id="endTime-error">{getVisibleError('endTime')}</p>}
+          {getVisibleError('endTime') && (
+            <p className="field-error" id="endTime-error">
+              {getVisibleError('endTime')}
+            </p>
+          )}
         </div>
       </div>
 
@@ -341,7 +411,11 @@ async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
           aria-invalid={Boolean(getVisibleError('location'))}
           aria-describedby={getVisibleError('location') ? 'location-error' : undefined}
         />
-        {getVisibleError('location') && <p className="field-error" id="location-error">{getVisibleError('location')}</p>}
+        {getVisibleError('location') && (
+          <p className="field-error" id="location-error">
+            {getVisibleError('location')}
+          </p>
+        )}
       </div>
 
       <div className={`field${getVisibleError('clubName') ? ' field-invalid' : ''}`}>
@@ -357,7 +431,11 @@ async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
           aria-invalid={Boolean(getVisibleError('clubName'))}
           aria-describedby={getVisibleError('clubName') ? 'clubName-error' : undefined}
         />
-        {getVisibleError('clubName') && <p className="field-error" id="clubName-error">{getVisibleError('clubName')}</p>}
+        {getVisibleError('clubName') && (
+          <p className="field-error" id="clubName-error">
+            {getVisibleError('clubName')}
+          </p>
+        )}
       </div>
 
       <fieldset className="field field-wide event-interest-field">
@@ -411,7 +489,11 @@ async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
           aria-invalid={Boolean(getVisibleError('description'))}
           aria-describedby={`description-count${getVisibleError('description') ? ' description-error' : ''}`}
         />
-        {getVisibleError('description') && <p className="field-error" id="description-error">{getVisibleError('description')}</p>}
+        {getVisibleError('description') && (
+          <p className="field-error" id="description-error">
+            {getVisibleError('description')}
+          </p>
+        )}
         <p className="description-count" id="description-count" aria-live="polite">
           {description.length}/{MAX_DESCRIPTION_LENGTH} characters
         </p>
@@ -430,7 +512,11 @@ async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
           aria-invalid={Boolean(getVisibleError('contactEmail'))}
           aria-describedby={getVisibleError('contactEmail') ? 'contactEmail-error' : undefined}
         />
-        {getVisibleError('contactEmail') && <p className="field-error" id="contactEmail-error">{getVisibleError('contactEmail')}</p>}
+        {getVisibleError('contactEmail') && (
+          <p className="field-error" id="contactEmail-error">
+            {getVisibleError('contactEmail')}
+          </p>
+        )}
       </div>
 
       <div className={`field${getVisibleError('website') ? ' field-invalid' : ''}`}>
@@ -446,7 +532,59 @@ async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
           aria-invalid={Boolean(getVisibleError('website'))}
           aria-describedby={getVisibleError('website') ? 'website-error' : undefined}
         />
-        {getVisibleError('website') && <p className="field-error" id="website-error">{getVisibleError('website')}</p>}
+        {getVisibleError('website') && (
+          <p className="field-error" id="website-error">
+            {getVisibleError('website')}
+          </p>
+        )}
+      </div>
+
+      <div className="field field-wide">
+        <label htmlFor="eventImage">Event image (optional)</label>
+        <p className="field-hint">
+          Upload a JPEG or PNG image, up to 5 MB.
+        </p>
+
+        <input
+          id="eventImage"
+          type="file"
+          accept="image/jpeg,image/png"
+          onChange={handleImageChange}
+          disabled={submitting}
+        />
+
+        {imagePreview && (
+          <div className="event-image-preview">
+            <img src={imagePreview} alt="Selected event image preview" />
+          </div>
+        )}
+
+        {!imagePreview && initialImageUrl && !removeImage && (
+          <div className="event-image-preview">
+            <img src={initialImageUrl} alt="Current event image" />
+          </div>
+        )}
+
+        {(imageFile || (initialImageUrl && !removeImage)) && (
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() => {
+              setImageFile(undefined)
+              setRemoveImage(true)
+              setImageError('')
+              const input = document.getElementById('eventImage') as HTMLInputElement | null
+              if (input) input.value = ''
+            }}
+            disabled={submitting}
+          >
+            Remove image
+          </button>
+        )}
+
+        {imageError && (
+          <p className="field-error" role="alert">{imageError}</p>
+        )}
       </div>
 
       <div className="event-form-actions">
@@ -474,6 +612,7 @@ async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
           {Object.keys(inputErrors).length} fields need attention.
         </p>
       )}
+
       {disabled && (
         <p className="form-message field-wide" role="status">
           You must be signed in to create an event.

@@ -6,6 +6,8 @@ import {
   fromUtcDateTimeToLocalTime,
 } from '../lib/eventDateTime'
 import './EventDetails.css'
+import EventImage from './EventImage'
+import useEventImage from './useEventImage'
 
 type EventDetailsProps = {
   event: Event
@@ -58,6 +60,7 @@ function EventDetails({
   onDownloadCalendar,
 }: EventDetailsProps) {
   const [isEditing, setIsEditing] = useState(false)
+  const imageUrl = useEventImage(event.id, event.hasImage)
   const [isCancelling, setIsCancelling] = useState(false)
 
   async function handleCancelEvent() {
@@ -72,7 +75,7 @@ function EventDetails({
       console.error('Failed to cancel event', error)
       window.alert(
         error instanceof Error
-          ?           `Unable to delete event: ${error.message}`
+          ? `Unable to delete event: ${error.message}`
           : 'Unable to delete event. Please try again.',
       )
     } finally {
@@ -102,6 +105,7 @@ function EventDetails({
             <EventForm
               key={event.id + event.dateTime}
               initialData={toFormData(event)}
+              initialImageUrl={imageUrl ?? undefined}
               onSubmit={async (data) => {
                 await onSave(data)
                 setIsEditing(false)
@@ -114,6 +118,11 @@ function EventDetails({
         ) : (
           <>
             <div className="event-details-content">
+              <EventImage
+                eventId={event.id}
+                hasImage={event.hasImage}
+                className="event-details-image"
+              />
               <p className="event-details-club">{event.clubName || 'Club not specified'}</p>
 
               {event.interests.length > 0 && (

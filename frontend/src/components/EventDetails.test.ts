@@ -19,6 +19,7 @@ describe('EventDetails toFormData (Kaavya Jethwa)', () => {
     website: 'https://acm.example.com',
     hostUserId: 7,
     interests: ['Career'],
+    hasImage: false,
   }
 
   it('maps midnight to 12 AM', () => {

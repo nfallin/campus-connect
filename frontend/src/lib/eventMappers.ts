@@ -19,6 +19,7 @@ export function fromEventResponse(event: EventResponse): Event {
     description: event.description ?? '',
     website: event.websiteURL ?? '',
     hostUserId: event.hostUserId,
+    hasImage: event.hasImage,
     interests: event.interests ?? [],
   }
 }
