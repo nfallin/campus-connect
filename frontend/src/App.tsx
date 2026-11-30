@@ -40,7 +40,6 @@ function App() {
 
   const [currentUser, setCurrentUser] = useState<User | null>(null)
 
-  const [welcomeMessage, setWelcomeMessage] = useState('')
   const [events, setEvents] = useState<Event[]>([])
   
   const [rsvpedEventIds, setRsvpedEventIds] = useState<number[]>([])
@@ -116,8 +115,6 @@ function App() {
     )
 
     setCurrentUser(result.user)
-    setWelcomeMessage(`Welcome back, ${result.user.username}!`)
-
     window.location.hash = '#events'
   }
 
@@ -129,7 +126,6 @@ function App() {
     })
     setAuthToken(result.token)
     setCurrentUser(result.user)
-    setWelcomeMessage(`Your account has been created, ${result.user.username}!`)
     window.location.hash = '#events'
   }
 
@@ -138,7 +134,6 @@ function App() {
     setCurrentUser(null)
     setRsvpedEventIds([])
     setRsvpLoading([])
-    setWelcomeMessage('')
 
     window.location.hash = '#login'
   }
@@ -165,6 +160,7 @@ function App() {
       description: formData.description.trim(),
       contactEmail: formData.contactEmail.trim(),
       websiteURL: formData.website.trim(),
+      interests: formData.interests,
     })
   
     let imageUploadFailed = false
@@ -262,6 +258,7 @@ function App() {
       description: formData.description.trim(),
       contactEmail: formData.contactEmail.trim(),
       websiteURL: formData.website.trim(),
+      interests: formData.interests,
     })
   
     let imageChangeFailed = false
@@ -302,6 +299,12 @@ function App() {
     }
   }
 
+  const handleCancelEvent = async (eventId: number) => {
+    await api.delete(`/events/${eventId}`)
+    setEvents((prev) => prev.filter((event) => event.id !== eventId))
+    setRsvpedEventIds((prev) => prev.filter((id) => id !== eventId))
+    setSelectedEvent(null)
+  }
 
   const visiblePage =
     !currentUser && (page === 'create' || page === 'rsvps')
@@ -315,7 +318,6 @@ function App() {
       <AppHeader
         page={visiblePage}
         currentUser={currentUser}
-        welcomeMessage={welcomeMessage}
         onLogout={handleLogout}
       />
 
@@ -359,6 +361,7 @@ function App() {
           onRSVP={() => handleRSVP(selectedEvent.id)}
           onRemoveRSVP={() => handleRemoveRSVP(selectedEvent.id)}
           onSave={(data) => handleUpdate(selectedEvent.id, data)}
+          onCancelEvent={() => handleCancelEvent(selectedEvent.id)}
           onClose={() => setSelectedEvent(null)}
           onDownloadCalendar={() => handleDownloadCalendar(selectedEvent)}
         />

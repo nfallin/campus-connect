@@ -24,9 +24,11 @@ func newRouter(repository *Model.Repository) *gin.Engine {
 
 // define get/post routes here
 func defineRoutes(r *gin.Engine, api *API) {
+	r.GET("/event-interests", api.getEventInterests)
 	r.GET("/events", api.optionalAuth, api.getEvents)
 	r.POST("/events", api.requireAuth, api.createEvent)
 	r.PATCH("/events/:id", api.requireAuth, api.updateEvent)
+	r.DELETE("/events/:id", api.requireAuth, api.deleteEvent)
 	r.GET("/events/:id", api.optionalAuth, api.getEvent)
 	r.GET("/events/:id/calendar", api.optionalAuth, api.downloadEventCalendar)
 

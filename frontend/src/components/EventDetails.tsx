@@ -18,6 +18,7 @@ type EventDetailsProps = {
   onRSVP: () => void
   onRemoveRSVP: () => void
   onSave: (data: EventFormData) => Promise<void>
+  onCancelEvent: () => Promise<void>
   onClose: () => void
   onDownloadCalendar: () => void
 }
@@ -37,6 +38,7 @@ export function toFormData(event: Event): EventFormData {
     description: event.description,
     contactEmail: event.contactEmail,
     website: event.website,
+    interests: event.interests,
   }
 }
 
@@ -53,11 +55,33 @@ function EventDetails({
   onRSVP,
   onRemoveRSVP,
   onSave,
+  onCancelEvent,
   onClose,
   onDownloadCalendar,
 }: EventDetailsProps) {
   const [isEditing, setIsEditing] = useState(false)
   const imageUrl = useEventImage(event.id, event.hasImage)
+  const [isCancelling, setIsCancelling] = useState(false)
+
+  async function handleCancelEvent() {
+    if (!window.confirm(`Delete "${event.title}"? This will permanently remove the event and its registrations.`)) {
+      return
+    }
+
+    setIsCancelling(true)
+    try {
+      await onCancelEvent()
+    } catch (error) {
+      console.error('Failed to cancel event', error)
+      window.alert(
+        error instanceof Error
+          ? `Unable to delete event: ${error.message}`
+          : 'Unable to delete event. Please try again.',
+      )
+    } finally {
+      setIsCancelling(false)
+    }
+  }
 
   return (
     <div className="event-details-backdrop" onClick={onClose}>
@@ -100,6 +124,19 @@ function EventDetails({
                 className="event-details-image"
               />
               <p className="event-details-club">{event.clubName || 'Club not specified'}</p>
+
+              {event.interests.length > 0 && (
+                <div className="event-details-section">
+                  <span className="event-details-label">Interests</span>
+                  <div className="event-details-interests">
+                    {event.interests.map((interest) => (
+                      <span className="event-details-interest-tag" key={interest}>
+                        {interest}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="event-details-section">
                 <span className="event-details-label">When</span>
@@ -162,6 +199,16 @@ function EventDetails({
                   onClick={() => setIsEditing(true)}
                 >
                   Edit event
+                </button>
+              )}
+              {isOwner && (
+                <button
+                  type="button"
+                  className="button button-secondary event-details-cancel-event"
+                  onClick={handleCancelEvent}
+                  disabled={isCancelling}
+                >
+                  {isCancelling ? 'Deleting...' : 'Delete event'}
                 </button>
               )}
               {!event.pending && (
