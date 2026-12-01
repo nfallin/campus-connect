@@ -14,6 +14,7 @@ type MyEventsPageProps = {
   rsvpLoading: number[]
   disabled: boolean
   onRemoveRSVP: (eventId: number) => void
+  onSignIn: () => void
   onOpenEvent: (event: Event) => void
 }
 
@@ -22,6 +23,7 @@ function MyEventsPage({
   rsvpLoading,
   disabled,
   onRemoveRSVP,
+  onSignIn,
   onOpenEvent,
 }: MyEventsPageProps) {
   const [criteria, setCriteria] = useState<EventCriteria>(defaultEventCriteria)
@@ -63,6 +65,7 @@ function MyEventsPage({
                   disabled={disabled}
                   onRSVP={() => {}}
                   onRemoveRSVP={() => onRemoveRSVP(event.id)}
+                  onSignIn={onSignIn}
                   onOpen={() => onOpenEvent(event)}
                 />
               ))}

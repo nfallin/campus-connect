@@ -58,6 +58,17 @@ describe('api client (Kaavya Jethwa)', () => {
     expect(result).toBeUndefined()
   })
 
+  it('fetches event images without using a cached response', async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response(new Blob(['image']), { status: 200 }))
+
+    await api.getEventImage(12, 12345)
+
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/events/12/image?v=12345'),
+      expect.objectContaining({ cache: 'no-store' }),
+    )
+  })
+
   it('throws an ApiError using the JSON message field when the response body is JSON', () => {
     vi.mocked(fetch).mockResolvedValue(
       new Response(JSON.stringify({ message: 'event not found' }), { status: 404 }),

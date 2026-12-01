@@ -8,10 +8,10 @@ type CreateEventPageProps = {
 
 function CreateEventPage({ onSubmit, disabled = false }: CreateEventPageProps) {
   return (
-    <EventForm
-      onSubmit={onSubmit}
-      disabled={disabled}
-    />
+    <main id="main-content" className="create-event-page" tabIndex={-1}>
+      <h1 id="create-event-title" tabIndex={-1}>Create an event</h1>
+      <EventForm onSubmit={onSubmit} disabled={disabled} />
+    </main>
   )
 }
 

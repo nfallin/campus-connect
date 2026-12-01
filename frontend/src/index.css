@@ -30,6 +30,12 @@
   }
 }
 
+@media (max-width: 700px) {
+  #root {
+    border: 0;
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --text: #9ca3af;
@@ -51,11 +57,10 @@
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
+  width: 100%;
+  min-width: 0;
+  background: #f8f8f8;
   text-align: center;
-  border-inline: 1px solid var(--border);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -64,6 +69,18 @@
 
 body {
   margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 button,
@@ -83,18 +100,18 @@ button,
 }
 
 .button-primary {
-  border: 1px solid #1d4ed8;
-  border-bottom: 4px solid #1e40af;
+  border: 1px solid #a51f36;
+  border-bottom: 4px solid #851a2c;
   border-radius: 7px;
-  background: #2563eb;
+  background: #a51f36;
   color: #fff;
   box-shadow: 0 3px 6px rgb(0 0 0 / 14%);
 }
 
 .button-primary:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: #851a2c;
   transform: translateY(-2px);
-  box-shadow: 0 5px 9px rgb(37 99 235 / 25%);
+  box-shadow: 0 5px 9px rgb(133 26 44 / 25%);
 }
 
 .button-primary:active:not(:disabled) {
@@ -104,8 +121,8 @@ button,
 }
 
 .button-secondary {
-  border: 1px solid #cbd5e1;
-  border-bottom: 3px solid #94a3b8;
+  border: 1px solid #64748b;
+  border-bottom: 3px solid #475569;
   border-radius: 7px;
   background: #f8fafc;
   color: #334155;
@@ -125,20 +142,27 @@ button,
 }
 
 button:focus-visible,
-.button:focus-visible {
-  outline: 3px solid rgb(37 99 235 / 35%);
+a:focus-visible {
+  outline: 3px solid #6f1524;
   outline-offset: 3px;
 }
 
 button:disabled,
 .button:disabled {
-  background: #cbd5e1;
+  background: #e2e8f0;
   border-color: #cbd5e1;
   border-bottom-color: #94a3b8;
-  color: #64748b;
+  color: #475569;
   cursor: not-allowed;
   box-shadow: none;
   transform: none;
+}
+
+.button-primary:disabled {
+  background: #a51f36;
+  border-color: #a51f36;
+  border-bottom-color: #851a2c;
+  color: #fff;
 }
 
 h1,

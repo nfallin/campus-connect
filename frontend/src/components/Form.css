@@ -53,8 +53,28 @@
   gap: 20px;
 }
 
-.login-intro h2 {
+.login-intro h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
   color: #111;
+}
+
+.create-event-page {
+  width: 100%;
+  margin-top: 6px;
+  text-align: left;
+}
+
+.create-event-page > h1 {
+  max-width: var(--app-content-width);
+  margin: 0 auto 24px;
+  color: #17212b;
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 750;
+  letter-spacing: -1px;
+  line-height: 1.15;
 }
 
 .login-intro p,
@@ -125,7 +145,7 @@
   margin: 0;
   font-size: 12px;
   line-height: 1.3;
-  color: #666;
+  color: #595959;
 }
 
 .event-interest-options {
@@ -175,7 +195,7 @@
 }
 
 .field input::placeholder {
-  color: #999;
+  color: #767676;
 }
 
 .field input:focus,
@@ -216,7 +236,7 @@
 .period-toggle {
   display: flex;
   margin-left: 4px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #64748b;
   border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 2px 4px rgb(0 0 0 / 8%);
@@ -235,16 +255,20 @@
 }
 
 .period-toggle button + button {
-  border-left: 1px solid #cbd5e1;
+  border-left: 1px solid #64748b;
 }
 
 .period-toggle button:hover {
-  background: #e2e8f0;
+  background: #f1dfe3;
 }
 
 .period-toggle button.active {
-  background: #2563eb;
+  background: #a51f36;
   color: #fff;
+}
+
+.period-toggle button.active:hover {
+  background: #851a2c;
 }
 
 .create-btn {
@@ -298,6 +322,26 @@
   padding: 9px 14px;
 }
 
+.event-image-preview {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 400px;
+  height: 240px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f1f3f5;
+}
+
+.event-image-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 /* Mobile adjustments */
 
 @media (max-width: 560px) {
@@ -316,5 +360,51 @@
   .event-date-times {
     grid-template-columns: 1fr;
     gap: 12px;
+  }
+}
+
+@media (max-width: 680px) {
+  .create-event-page {
+    margin-top: 2px;
+  }
+}
+
+@media (min-width: 721px) and (min-height: 700px) {
+  .create-event-page .card.event-form {
+    gap: 5px 14px;
+    padding: 12px 16px;
+  }
+
+  .create-event-page .field {
+    gap: 2px;
+  }
+
+  .create-event-page .field label,
+  .create-event-page .event-interest-field legend {
+    font-size: 11px;
+  }
+
+  .create-event-page .field input,
+  .create-event-page .field textarea,
+  .create-event-page .time-row select {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .create-event-page .field-hint,
+  .create-event-page .description-count,
+  .create-event-page .event-approval-note {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .create-event-page .event-interest-options {
+    gap: 4px 10px;
+  }
+
+  .create-event-page .event-form-actions .create-btn,
+  .create-event-page .event-form-cancel {
+    padding-top: 7px;
+    padding-bottom: 7px;
   }
 }

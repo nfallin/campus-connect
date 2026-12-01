@@ -25,6 +25,8 @@ export type Event = {
   description: string
   contactEmail: string
   website: string
+  hasImage: boolean
+  imageVersion?: number
   hostUserId: number
   interests: EventInterest[]
 }
@@ -41,6 +43,7 @@ export type EventResponse = {
   host?: User
   contactEmail: string
   websiteURL: string
+  hasImage: boolean
   attendeeCount: number
   hostUserId: number
   interests: EventInterest[]
