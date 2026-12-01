@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import {
   getEventDateBounds,
@@ -113,6 +113,7 @@ function EventForm({
 
   const [touched, setTouched] = useState<Partial<Record<ValidatedField, boolean>>>({})
   const [submitAttempted, setSubmitAttempted] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
 
   useEffect(() => {
     let active = true
@@ -214,7 +215,14 @@ function EventForm({
     e.preventDefault()
     setSubmitAttempted(true)
 
-    if (!canSubmit || Object.keys(inputErrors).length > 0) return
+  if (Object.keys(inputErrors).length > 0) {
+    formRef.current?.querySelector<HTMLElement>(
+      'input[aria-invalid="true"]:not([type="checkbox"]), select[aria-invalid="true"], textarea[aria-invalid="true"]',
+    )?.focus()
+    return
+  }
+
+  if (!canSubmit) return
 
     setSubmitting(true)
     setSubmitError('')
@@ -235,7 +243,13 @@ function EventForm({
   }
 
   return (
-    <form className="card event-form" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="card event-form"
+      onSubmit={handleSubmit}
+      noValidate
+      aria-label={initialData ? 'Edit event form' : 'Create event form'}
+    >
       <div className={`field field-wide${getVisibleError('title') ? ' field-invalid' : ''}`}>
         <label htmlFor="title">Event title</label>
         <input
@@ -244,6 +258,7 @@ function EventForm({
           placeholder="e.g. Fall Hackathon Kickoff"
           value={title}
           maxLength={MAX_EVENT_FIELD_LENGTHS.title}
+          required
           onChange={(e) => setTitle(e.target.value)}
           onBlur={() => markTouched('title')}
           aria-invalid={Boolean(getVisibleError('title'))}
@@ -264,6 +279,7 @@ function EventForm({
             type="date"
             min={dateBounds.min}
             max={dateBounds.max}
+            required
             value={date}
             onChange={(e) => setDate(e.target.value)}
             onBlur={() => markTouched('date')}
@@ -282,7 +298,8 @@ function EventForm({
           <div className="time-row">
             <select
               id="hour"
-              aria-label="Hour"
+              aria-label="Start time hour"
+              required
               value={hour}
               onChange={(e) => setHour(e.target.value)}
               onBlur={() => {
@@ -290,6 +307,7 @@ function EventForm({
                 markTouched('minute')
               }}
               aria-invalid={Boolean(getVisibleError('hour') || getVisibleError('minute'))}
+              aria-describedby={getVisibleError('hour') || getVisibleError('minute') ? 'startTime-error' : undefined}
             >
               <option value="" disabled>HH</option>
               {HOURS.map((h) => (
@@ -300,7 +318,8 @@ function EventForm({
             <span className="time-sep">:</span>
 
             <select
-              aria-label="Minute"
+              aria-label="Start time minute"
+              required
               value={minute}
               onChange={(e) => setMinute(e.target.value)}
               onBlur={() => {
@@ -308,6 +327,7 @@ function EventForm({
                 markTouched('minute')
               }}
               aria-invalid={Boolean(getVisibleError('hour') || getVisibleError('minute'))}
+              aria-describedby={getVisibleError('hour') || getVisibleError('minute') ? 'startTime-error' : undefined}
             >
               <option value="" disabled>MM</option>
               {MINUTES.map((m) => (
@@ -315,10 +335,11 @@ function EventForm({
               ))}
             </select>
 
-            <div className="period-toggle">
+            <div className="period-toggle" role="group" aria-label="Start time period">
               <button
                 type="button"
                 className={period === 'AM' ? 'active' : ''}
+                aria-pressed={period === 'AM'}
                 onClick={() => setPeriod('AM')}
               >
                 AM
@@ -326,6 +347,7 @@ function EventForm({
               <button
                 type="button"
                 className={period === 'PM' ? 'active' : ''}
+                aria-pressed={period === 'PM'}
                 onClick={() => setPeriod('PM')}
               >
                 PM
@@ -333,7 +355,7 @@ function EventForm({
             </div>
           </div>
           {(getVisibleError('hour') || getVisibleError('minute')) && (
-            <p className="field-error">
+            <p className="field-error" id="startTime-error">
               {getVisibleError('hour') || getVisibleError('minute')}
             </p>
           )}
@@ -373,10 +395,11 @@ function EventForm({
               ))}
             </select>
 
-            <div className="period-toggle">
+            <div className="period-toggle" role="group" aria-label="End time period">
               <button
                 type="button"
                 className={endPeriod === 'AM' ? 'active' : ''}
+                aria-pressed={endPeriod === 'AM'}
                 onClick={() => setEndPeriod('AM')}
               >
                 AM
@@ -384,6 +407,7 @@ function EventForm({
               <button
                 type="button"
                 className={endPeriod === 'PM' ? 'active' : ''}
+                aria-pressed={endPeriod === 'PM'}
                 onClick={() => setEndPeriod('PM')}
               >
                 PM
@@ -406,6 +430,7 @@ function EventForm({
           placeholder="e.g. Benson Center, Room 201"
           value={location}
           maxLength={MAX_EVENT_FIELD_LENGTHS.location}
+          required
           onChange={(e) => setLocation(e.target.value)}
           onBlur={() => markTouched('location')}
           aria-invalid={Boolean(getVisibleError('location'))}
@@ -438,9 +463,15 @@ function EventForm({
         )}
       </div>
 
-      <fieldset className="field field-wide event-interest-field">
+      <fieldset
+        className="field field-wide event-interest-field"
+        aria-invalid={Boolean(getVisibleError('interests'))}
+        aria-describedby={getVisibleError('interests') ? 'interests-error' : undefined}
+      >
         <legend>Interests (select up to {MAX_EVENT_INTERESTS})</legend>
-        <p className="field-hint">Choose the interests that best describe this event.</p>
+        <p className="field-hint">
+          Choose up to {MAX_EVENT_INTERESTS}. Use Tab to move between interests and Space to select or clear one.
+        </p>
         {interestsLoading ? (
           <p className="field-hint" role="status">Loading interests...</p>
         ) : interestLoadError ? (
@@ -470,7 +501,9 @@ function EventForm({
             })}
           </div>
         )}
-        {getVisibleError('interests') && <p className="field-error">{getVisibleError('interests')}</p>}
+        {getVisibleError('interests') && (
+          <p className="field-error" id="interests-error">{getVisibleError('interests')}</p>
+        )}
       </fieldset>
 
       <div className={`field field-wide${getVisibleError('description') ? ' field-invalid' : ''}`}>
@@ -485,6 +518,7 @@ function EventForm({
           onChange={(e) => setDescription(e.target.value)}
           maxLength={MAX_DESCRIPTION_LENGTH}
           rows={3}
+          required
           onBlur={() => markTouched('description')}
           aria-invalid={Boolean(getVisibleError('description'))}
           aria-describedby={`description-count${getVisibleError('description') ? ' description-error' : ''}`}

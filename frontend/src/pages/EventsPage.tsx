@@ -16,6 +16,7 @@ type EventsPageProps = {
   disabled: boolean
   onRSVP: (eventId: number) => void
   onRemoveRSVP: (eventId: number) => void
+  onSignIn: () => void
   onOpenEvent: (event: Event) => void
 }
 
@@ -26,6 +27,7 @@ function EventsPage({
   disabled,
   onRSVP,
   onRemoveRSVP,
+  onSignIn,
   onOpenEvent,
 }: EventsPageProps) {
   const [criteria, setCriteria] = useState<EventCriteria>(defaultEventCriteria)
@@ -36,8 +38,15 @@ function EventsPage({
   )
 
   return (
-    <main className="events-page">
-      <h2 className="events-heading">Events</h2>
+    <main className="events-page" id="main-content" tabIndex={-1}>
+      <div className="events-page-heading">
+        <div>
+          <h1 className="events-heading" tabIndex={-1}>Browse events</h1>
+          <p className="events-count">
+            {events.length} {events.length === 1 ? 'event' : 'events'}
+          </p>
+        </div>
+      </div>
 
       <EventSearchControls
         events={events}
@@ -60,6 +69,7 @@ function EventsPage({
               disabled={disabled}
               onRSVP={() => onRSVP(event.id)}
               onRemoveRSVP={() => onRemoveRSVP(event.id)}
+              onSignIn={onSignIn}
               onOpen={() => onOpenEvent(event)}
             />
           ))}

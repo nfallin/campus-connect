@@ -178,6 +178,7 @@ function App() {
 
     if (formData.imageFile && !imageUploadFailed) {
       event.hasImage = true
+      event.imageVersion = Date.now()
     }
   
     setEvents((prev) =>
@@ -262,12 +263,15 @@ function App() {
     })
   
     let imageChangeFailed = false
+    let imageChanged = false
   
     try {
       if (formData.imageFile) {
         await api.uploadEventImage(eventId, formData.imageFile)
+        imageChanged = true
       } else if (formData.removeImage) {
         await api.deleteEventImage(eventId)
+        imageChanged = true
       }
     } catch (err) {
       console.error('Event updated, but image change failed', err)
@@ -280,6 +284,9 @@ function App() {
       event.hasImage = true
     } else if (formData.removeImage && !imageChangeFailed) {
       event.hasImage = false
+    }
+    if (imageChanged && !imageChangeFailed) {
+      event.imageVersion = Date.now()
     }
   
     setEvents((prev) =>
@@ -335,6 +342,7 @@ function App() {
             rsvpedEventIds.includes(event.id)
           )}
           onRemoveRSVP={handleRemoveRSVP}
+          onSignIn={() => { window.location.hash = '#login' }}
           onOpenEvent={setSelectedEvent}
           rsvpLoading={rsvpLoading}
           disabled={!currentUser}
@@ -346,6 +354,7 @@ function App() {
           rsvpLoading={rsvpLoading}
           onRSVP={handleRSVP}
           onRemoveRSVP={handleRemoveRSVP}
+          onSignIn={() => { window.location.hash = '#login' }}
           onOpenEvent={setSelectedEvent}
           disabled={!currentUser}
         />
@@ -360,6 +369,7 @@ function App() {
           isOwner={currentUser?.id === selectedEvent.hostUserId}
           onRSVP={() => handleRSVP(selectedEvent.id)}
           onRemoveRSVP={() => handleRemoveRSVP(selectedEvent.id)}
+          onSignIn={() => { window.location.hash = '#login' }}
           onSave={(data) => handleUpdate(selectedEvent.id, data)}
           onCancelEvent={() => handleCancelEvent(selectedEvent.id)}
           onClose={() => setSelectedEvent(null)}

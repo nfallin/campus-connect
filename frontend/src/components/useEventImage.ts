@@ -5,6 +5,7 @@ import { api } from '../lib/api'
 export default function useEventImage(
   eventId: number,
   hasImage: boolean,
+  imageVersion?: number,
 ) {
   const [imageUrl, setImageUrl] = useState<string | null>(null)
 
@@ -19,7 +20,7 @@ export default function useEventImage(
 
     async function loadImage() {
       try {
-        const blob = await api.getEventImage(eventId)
+        const blob = await api.getEventImage(eventId, imageVersion)
         const url = URL.createObjectURL(blob)
 
         if (cancelled) {
@@ -43,7 +44,7 @@ export default function useEventImage(
         URL.revokeObjectURL(objectUrl)
       }
     }
-  }, [eventId, hasImage])
+  }, [eventId, hasImage, imageVersion])
 
   return imageUrl
 }
