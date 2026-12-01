@@ -1,0 +1,25 @@
+{
+  "name": "campus-connect",
+  "version": "1.0.0",
+  "description": "Campus Connect is a web application designed to help Santa Clara University students discover campus events in one place. The goal is to make it easier for students to find events, explore campus activities, and get involved without having to search through multiple platforms.",
+  "main": "index.js",
+  "scripts": {
+    "test:e2e": "node e2e/run-e2e.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nfallin/campus-connect.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/nfallin/campus-connect/issues"
+  },
+  "homepage": "https://github.com/nfallin/campus-connect#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11"
+  }
+}

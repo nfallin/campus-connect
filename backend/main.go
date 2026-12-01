@@ -3,11 +3,17 @@ package main
 import (
 	"campus_connect/Controller"
 	"campus_connect/Model"
+	"os"
 )
 
 func main() {
 
-	db, err := Model.Init("campus_connect.db")
+	dbPath := os.Getenv("CAMPUS_CONNECT_DB_PATH")
+	if dbPath == "" {
+		dbPath = "campus_connect.db"
+	}
+
+	db, err := Model.Init(dbPath)
 	if err != nil {
 		panic(err)
 	}
